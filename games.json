@@ -86,6 +86,7 @@
         },
         {
             "name": "Ghost of Tsushima DIRECTOR'S CUT",
+<<<<<<< HEAD
             "stores": {
                 "steam": {
                     "app_id": 2215430
@@ -95,6 +96,9 @@
                     "store_url": null
                 }
             },
+=======
+            "app_id": 2215430,
+>>>>>>> 8b32f25 (Ghost of tsushima app id update)
             "target_discount": 75,
             "max_price": 2000
         },
