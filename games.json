@@ -260,8 +260,8 @@
                     "store_url": "https://store.epicgames.com/p/marvels-spider-man-miles-morales"
                 }
             },
-            "target_discount": 70,
-            "max_price": 1400
+            "target_discount": 80,
+            "max_price": 600
         }
     ]
 }
