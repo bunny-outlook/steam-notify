@@ -91,8 +91,8 @@
                     "app_id": 2215430
                 },
                 "epic": {
-                    "offer_id": null,
-                    "store_url": null
+                    "offer_id": "7bdc93be8fb44959b1322c7d40c1f42d",
+                    "store_url": "https://store.epicgames.com/p/ghost-of-tsushima"
                 }
             },
             "target_discount": 75,
@@ -119,8 +119,8 @@
                     "app_id": 1888930
                 },
                 "epic": {
-                    "offer_id": null,
-                    "store_url": null
+                    "offer_id": "0f0fe55f8a464f3f992fa31c0e2810d7",
+                    "store_url": "https://store.epicgames.com/p/the-last-of-us-part-1"
                 }
             },
             "target_discount": 75,
@@ -133,22 +133,22 @@
                     "app_id": 2531310
                 },
                 "epic": {
-                    "offer_id": null,
-                    "store_url": null
+                    "offer_id": "b9c120e2910a4130a6e79faf2986434b",
+                    "store_url": "https://store.epicgames.com/p/the-last-of-us-part-ii-remastered"
                 }
             },
             "target_discount": 75,
             "max_price": 2000
         },
         {
-            "name": "Marvel's Spider-Man 2",
+            "name": "MARVEL's Spider-Man 2",
             "stores": {
                 "steam": {
                     "app_id": 2651280
                 },
                 "epic": {
-                    "offer_id": null,
-                    "store_url": null
+                    "offer_id": "5143c451be9b4e1ab9f3a0296d0bf5e7",
+                    "store_url": "https://store.epicgames.com/p/marvels-spider-man-2"
                 }
             },
             "target_discount": 75,
@@ -161,8 +161,8 @@
                     "app_id": 3764200
                 },
                 "epic": {
-                    "offer_id": null,
-                    "store_url": null
+                    "offer_id": "00dc2041aac843349b4f7dba2a084388",
+                    "store_url": "https://store.epicgames.com/p/resident-evil-requiem-4ead6d"
                 }
             },
             "target_discount": 50,
@@ -183,10 +183,10 @@
             "max_price": 100
         },
         {
-            "name": "God of War",
+            "name": "Life is Strange: True Colors",
             "stores": {
                 "steam": {
-                    "app_id": 1593500
+                    "app_id": 936790
                 },
                 "epic": {
                     "offer_id": null,
@@ -197,18 +197,71 @@
             "max_price": 1000
         },
         {
-            "name": "Battlefield™ 6",
+            "name": "Life is Strange: Double Exposure",
             "stores": {
                 "steam": {
-                    "app_id": 2807960
+                    "app_id": 1874000
                 },
                 "epic": {
                     "offer_id": null,
                     "store_url": null
                 }
             },
+            "target_discount": 70,
+            "max_price": 1300
+        },
+        {
+            "name": "Life is Strange: Reunion",
+            "stores": {
+                "steam": {
+                    "app_id": 2624870
+                },
+                "epic": {
+                    "offer_id": null,
+                    "store_url": null
+                }
+            },
+            "target_discount": 70,
+            "max_price": 1300
+        },
+        {
+            "name": "Battlefield™ 6",
+            "stores": {
+                "steam": {
+                    "app_id": 2807960
+                },
+                "epic": {
+                    "offer_id": "a0bfa081c4aa4cacb59e6f512c130dc1",
+                    "store_url": "https://store.epicgames.com/p/battlefield-6"
+                }
+            },
             "target_discount": 90,
             "max_price": 500
+        },
+        {
+            "name": "MARVEL's Spider-Man: Miles Morales",
+            "stores": {
+                "steam": {
+                    "app_id": 1817190
+                },
+                "epic": {
+                    "offer_id": "12833f9cb86d4a9ba78afd8c4ef5bd7f",
+                    "store_url": "https://store.epicgames.com/p/marvels-spider-man-miles-morales"
+                }
+            },
+            "target_discount": 70,
+            "max_price": 1400
+        },
+        {
+            "name": "Alan Wake 2",
+            "stores": {
+                "epic": {
+                    "offer_id": "12833f9cb86d4a9ba78afd8c4ef5bd7f",
+                    "store_url": "https://store.epicgames.com/p/marvels-spider-man-miles-morales"
+                }
+            },
+            "target_discount": 70,
+            "max_price": 1400
         }
     ]
 }
