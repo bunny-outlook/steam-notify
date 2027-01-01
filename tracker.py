@@ -11,10 +11,7 @@ from providers import PROVIDERS
 # ============================================================
 
 def now():
-
-    return datetime.now().strftime(
-        "%Y-%m-%d %H:%M:%S"
-    )
+    return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
 
 def load_json(path, default):
@@ -33,6 +30,7 @@ def load_json(path, default):
 
 
 def save_history(history):
+    """Save history atomically to avoid partial writes."""
 
     temp_path = HISTORY_FILE.with_suffix(".tmp")
 
@@ -44,6 +42,8 @@ def save_history(history):
             indent=2,
             ensure_ascii=False
         )
+
+        file.flush()
 
     temp_path.replace(HISTORY_FILE)
 
@@ -64,12 +64,26 @@ def load_games():
 
 
 def history_key(store, identifier):
+    """Generate a unique key for each store and game."""
 
-    return f"{store}:{identifier}"
+    return f"{str(store).lower()}:{str(identifier)}"
+
+
+def get_store_identifier(store, store_config):
+
+    store = store.lower()
+
+    if store == "steam":
+        return store_config.get("app_id")
+
+    if store == "epic":
+        return store_config.get("offer_id")
+
+    return None
 
 
 # ============================================================
-# VALIDATE CONFIGURATION
+# VALIDATE GAME CONFIGURATION
 # ============================================================
 
 def validate_games(games):
@@ -78,31 +92,58 @@ def validate_games(games):
 
     for game in games:
 
+        if not isinstance(game, dict):
+            raise ValueError(
+                "Each game must be a JSON object"
+            )
+
         if not game.get("name"):
             raise ValueError("Game name is missing")
 
+        target_discount = game.get("target_discount")
+        max_price = game.get("max_price")
+
         if (
-            game.get("target_discount") is None
-            and game.get("max_price") is None
+            target_discount is None
+            and max_price is None
         ):
             raise ValueError(
                 f"{game['name']} needs target_discount "
                 "or max_price"
             )
 
+        if target_discount is not None:
+
+            if (
+                isinstance(target_discount, bool)
+                or not isinstance(target_discount, (int, float))
+                or not 0 <= target_discount <= 100
+            ):
+                raise ValueError(
+                    f"Invalid target_discount for {game['name']}"
+                )
+
+        if max_price is not None:
+
+            if (
+                isinstance(max_price, bool)
+                or not isinstance(max_price, (int, float))
+                or max_price < 0
+            ):
+                raise ValueError(
+                    f"Invalid max_price for {game['name']}"
+                )
+
         stores = game.get("stores", {})
 
-        if not isinstance(stores, dict):
+        if not isinstance(stores, dict) or not stores:
             raise ValueError(
-                f"Invalid stores configuration: {game['name']}"
-            )
-
-        if not stores:
-            raise ValueError(
-                f"No stores configured: {game['name']}"
+                f"No valid stores configured for {game['name']}"
             )
 
         for store, store_config in stores.items():
+
+            store = store.lower()
 
             if store not in PROVIDERS:
                 raise ValueError(
@@ -114,13 +155,12 @@ def validate_games(games):
                     f"Invalid {store} configuration: {game['name']}"
                 )
 
-            identifier = (
-                store_config.get("app_id")
-                if store == "steam"
-                else store_config.get("offer_id")
+            identifier = get_store_identifier(
+                store,
+                store_config
             )
 
-            # An empty Epic offer ID means it is not configured yet.
+            # Epic can be configured later.
             if store == "epic" and not identifier:
                 continue
 
@@ -132,12 +172,9 @@ def validate_games(games):
             key = history_key(store, identifier)
 
             if key in seen_identifiers:
-
-                other_game = seen_identifiers[key]
-
                 raise ValueError(
                     f"Duplicate {store} identifier {identifier}: "
-                    f"{other_game} and {game['name']}"
+                    f"{seen_identifiers[key]} and {game['name']}"
                 )
 
             seen_identifiers[key] = game["name"]
@@ -148,16 +185,21 @@ def validate_games(games):
 # ============================================================
 
 def update_price_history(history, game, price_data):
+    """
+    Update lowest price and highest discount.
 
-    key = history_key(
-        price_data["store_key"],
-        price_data["identifier"]
-    )
+    Returns True if a new lowest price was found.
+    """
+
+    store = price_data["store_key"].lower()
+    identifier = str(price_data["identifier"])
+
+    key = history_key(store, identifier)
 
     timestamp = now()
 
-    current_price = price_data["current_price"]
-    current_discount = price_data["discount"]
+    current_price = float(price_data["current_price"])
+    current_discount = int(price_data["discount"])
 
     # First observation.
     if key not in history:
@@ -192,9 +234,11 @@ def update_price_history(history, game, price_data):
     new_low = False
 
     # Lowest price.
+    lowest_price = record.get("lowest_price")
+
     if (
-        record.get("lowest_price") is None
-        or current_price < record["lowest_price"]
+        lowest_price is None
+        or current_price < float(lowest_price)
     ):
 
         record["lowest_price"] = current_price
@@ -204,16 +248,18 @@ def update_price_history(history, game, price_data):
         new_low = True
 
     # Highest discount.
+    highest_discount = record.get("highest_discount")
+
     if (
-        record.get("highest_discount") is None
-        or current_discount > record["highest_discount"]
+        highest_discount is None
+        or current_discount > int(highest_discount)
     ):
 
         record["highest_discount"] = current_discount
 
     record["last_checked"] = timestamp
 
-    # Backward-compatible fields.
+    # Backward compatibility.
     record.setdefault("alert_active", False)
     record.setdefault("last_alert_date", None)
     record.setdefault("last_alerted_price", None)
@@ -242,6 +288,7 @@ def check_conditions(game, price_data):
     target_discount = game.get("target_discount")
     max_price = game.get("max_price")
 
+    # Discount condition.
     if (
         target_discount is not None
         and current_discount >= target_discount
@@ -252,6 +299,7 @@ def check_conditions(game, price_data):
             f"(target: {target_discount}%)"
         )
 
+    # Maximum price condition.
     if (
         max_price is not None
         and current_price <= max_price
@@ -280,12 +328,14 @@ def should_send_new_alert(history, price_data):
     current_price = price_data["current_price"]
     current_discount = price_data["discount"]
 
+    # Improved discount.
     if (
         last_discount is not None
         and current_discount > last_discount
     ):
         return True
 
+    # Reduced price.
     if (
         last_price is not None
         and current_price < last_price
@@ -296,13 +346,30 @@ def should_send_new_alert(history, price_data):
 
 
 # ============================================================
+# RESET ALERT STATE
+# ============================================================
+
+def reset_alert_state(record):
+
+    record["alert_active"] = False
+    record["last_alert_date"] = None
+    record["last_alerted_price"] = None
+    record["last_alerted_discount"] = None
+
+
+# ============================================================
 # PROCESS ONE STORE
 # ============================================================
 
 def process_store(game, store, store_config, history):
 
-    # Skip stores without an assigned offer ID.
-    if store == "epic" and not store_config.get("offer_id"):
+    store = store.lower()
+
+    # Skip Epic if offer ID isn't configured.
+    if (
+        store == "epic"
+        and not store_config.get("offer_id")
+    ):
 
         print(
             f"Epic not configured yet for {game['name']}"
@@ -310,14 +377,21 @@ def process_store(game, store, store_config, history):
 
         return None
 
-    provider = PROVIDERS[store]
+    provider = PROVIDERS.get(store)
+
+    if provider is None:
+        print(f"Unsupported store: {store}")
+        return None
 
     print()
     print("-" * 60)
     print(f"Game: {game['name']}")
     print(f"Store: {store.upper()}")
 
-    # Fetch current price.
+    # --------------------------------------------------------
+    # FETCH PRICE
+    # --------------------------------------------------------
+
     try:
 
         price_data = provider.get_price(
@@ -326,18 +400,47 @@ def process_store(game, store, store_config, history):
         )
 
         if price_data is None:
-
             print("No price information available.")
-
             return None
+
+        required_fields = [
+            "name",
+            "store",
+            "store_key",
+            "identifier",
+            "currency",
+            "original_price",
+            "current_price",
+            "discount",
+            "url"
+        ]
+
+        for field in required_fields:
+
+            if field not in price_data:
+                raise ValueError(
+                    f"Provider missing field: {field}"
+                )
+
+        if price_data["store_key"].lower() != store:
+            raise ValueError(
+                f"Unexpected store key: {price_data['store_key']}"
+            )
+
+        if not 0 <= price_data["discount"] <= 100:
+            raise ValueError(
+                f"Invalid discount: {price_data['discount']}"
+            )
 
     except Exception as error:
 
         print(f"Store request failed: {error}")
-
         return None
 
-    # Display price.
+    # --------------------------------------------------------
+    # DISPLAY PRICE
+    # --------------------------------------------------------
+
     print(
         f"Original price: "
         f"₹{price_data['original_price']:,.2f}"
@@ -352,19 +455,27 @@ def process_store(game, store, store_config, history):
         f"Discount: {price_data['discount']}%"
     )
 
-    # Update history.
-    update_price_history(
+    # --------------------------------------------------------
+    # UPDATE HISTORY
+    # --------------------------------------------------------
+
+    key = history_key(
+        price_data["store_key"],
+        price_data["identifier"]
+    )
+
+    new_low = update_price_history(
         history,
         game,
         price_data
     )
 
-    key = history_key(
-        store,
-        price_data["identifier"]
-    )
-
+    # Important: retrieve AFTER updating history.
+    # This prevents the Epic history KeyError.
     record = history[key]
+
+    if new_low:
+        print("New lowest observed price!")
 
     print(
         f"Lowest observed: "
@@ -376,36 +487,54 @@ def process_store(game, store, store_config, history):
         f"{record['highest_discount']}%"
     )
 
-    # Evaluate conditions.
+    # --------------------------------------------------------
+    # CHECK CONDITIONS
+    # --------------------------------------------------------
+
     should_alert, reasons = check_conditions(
         game,
         price_data
     )
 
+    # --------------------------------------------------------
+    # CONDITIONS NOT MET
+    # --------------------------------------------------------
+
     if not should_alert:
 
         print("No alert condition reached.")
 
-        # Reset only when BOTH conditions are false.
         if record.get("alert_active", False):
 
-            print("Alert condition cleared. Resetting.")
+            print(
+                "Alert condition cleared. Resetting."
+            )
 
-            record["alert_active"] = False
-            record["last_alert_date"] = None
-            record["last_alerted_price"] = None
-            record["last_alerted_discount"] = None
+            reset_alert_state(record)
 
         return None
+
+    # --------------------------------------------------------
+    # CONDITIONS MET
+    # --------------------------------------------------------
 
     print("Alert condition reached!")
 
     for reason in reasons:
         print(f"  ✓ {reason}")
 
-    if not should_send_new_alert(record, price_data):
+    # --------------------------------------------------------
+    # CHECK DUPLICATE ALERT
+    # --------------------------------------------------------
 
-        print("Already alerted for this price/discount.")
+    if not should_send_new_alert(
+        record,
+        price_data
+    ):
+
+        print(
+            "Already alerted for this price/discount."
+        )
 
         return None
 
@@ -440,15 +569,26 @@ def process_all_games(history):
 
         for store, store_config in game["stores"].items():
 
-            alert = process_store(
-                game,
-                store,
-                store_config,
-                history
-            )
+            try:
 
-            if alert is not None:
-                all_alerts.append(alert)
+                alert = process_store(
+                    game,
+                    store,
+                    store_config,
+                    history
+                )
+
+                if alert is not None:
+                    all_alerts.append(alert)
+
+            except Exception as error:
+
+                print(
+                    f"Tracker error for "
+                    f"{game['name']} ({store}): {error}"
+                )
+
+                continue
 
     return all_alerts
 
