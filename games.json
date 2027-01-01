@@ -2,91 +2,211 @@
     "games": [
         {
             "name": "Call of Duty 4: Modern Warfare (2007)",
-            "app_id": 7940,
+            "stores": {
+                "steam": {
+                    "app_id": 7940
+                },
+                "epic": {
+                    "offer_id": null,
+                    "store_url": null
+                }
+            },
             "target_discount": 90,
             "max_price": 600
         },
         {
             "name": "Call of Duty: Modern Warfare 2 (2009)",
-            "app_id": 10180,
+            "stores": {
+                "steam": {
+                    "app_id": 10180
+                },
+                "epic": {
+                    "offer_id": null,
+                    "store_url": null
+                }
+            },
             "target_discount": 90,
             "max_price": 600
         },
         {
             "name": "Call of Duty®: Modern Warfare® 3 (2011)",
-            "app_id": 42680,
+            "stores": {
+                "steam": {
+                    "app_id": 42680
+                },
+                "epic": {
+                    "offer_id": null,
+                    "store_url": null
+                }
+            },
             "target_discount": 90,
             "max_price": 600
         },
         {
             "name": "Call of Duty: Modern Warfare (2019)",
-            "app_id": 2000950,
+            "stores": {
+                "steam": {
+                    "app_id": 2000950
+                },
+                "epic": {
+                    "offer_id": null,
+                    "store_url": null
+                }
+            },
             "target_discount": 90,
             "max_price": 600
         },
         {
             "name": "Call of Duty: Modern Warfare II (2022)",
-            "app_id": 3595230,
+            "stores": {
+                "steam": {
+                    "app_id": 3595230
+                },
+                "epic": {
+                    "offer_id": null,
+                    "store_url": null
+                }
+            },
             "target_discount": 90,
             "max_price": 600
         },
         {
             "name": "Call of Duty: Modern Warfare III (2023)",
-            "app_id": 3595270,
+            "stores": {
+                "steam": {
+                    "app_id": 3595270
+                },
+                "epic": {
+                    "offer_id": null,
+                    "store_url": null
+                }
+            },
             "target_discount": 90,
             "max_price": 600
         },
         {
             "name": "Ghost of Tsushima DIRECTOR'S CUT",
-            "app_id": 3595230,
+            "stores": {
+                "steam": {
+                    "app_id": 2215430
+                },
+                "epic": {
+                    "offer_id": null,
+                    "store_url": null
+                }
+            },
             "target_discount": 75,
             "max_price": 2000
         },
         {
             "name": "Sekiro™: Shadows Die Twice - GOTY Edition",
-            "app_id": 814380,
+            "stores": {
+                "steam": {
+                    "app_id": 814380
+                },
+                "epic": {
+                    "offer_id": null,
+                    "store_url": null
+                }
+            },
             "target_discount": 75,
             "max_price": 2000
         },
         {
             "name": "The Last of Us™ Part I",
-            "app_id": 1888930,
+            "stores": {
+                "steam": {
+                    "app_id": 1888930
+                },
+                "epic": {
+                    "offer_id": null,
+                    "store_url": null
+                }
+            },
             "target_discount": 75,
             "max_price": 2000
         },
         {
             "name": "The Last of Us™ Part II",
-            "app_id": 2531310,
+            "stores": {
+                "steam": {
+                    "app_id": 2531310
+                },
+                "epic": {
+                    "offer_id": null,
+                    "store_url": null
+                }
+            },
             "target_discount": 75,
             "max_price": 2000
         },
         {
             "name": "Marvel's Spider-Man 2",
-            "app_id": 2651280,
+            "stores": {
+                "steam": {
+                    "app_id": 2651280
+                },
+                "epic": {
+                    "offer_id": null,
+                    "store_url": null
+                }
+            },
             "target_discount": 75,
             "max_price": 2000
         },
         {
             "name": "Resident Evil: Requiem",
-            "app_id": 3764200,
+            "stores": {
+                "steam": {
+                    "app_id": 3764200
+                },
+                "epic": {
+                    "offer_id": null,
+                    "store_url": null
+                }
+            },
             "target_discount": 50,
             "max_price": 2000
         },
         {
             "name": "Life is Strange: Before the Storm",
-            "app_id": 554620,
+            "stores": {
+                "steam": {
+                    "app_id": 554620
+                },
+                "epic": {
+                    "offer_id": null,
+                    "store_url": null
+                }
+            },
             "target_discount": 80,
             "max_price": 100
         },
         {
             "name": "God of War",
-            "app_id": 1593500,
+            "stores": {
+                "steam": {
+                    "app_id": 1593500
+                },
+                "epic": {
+                    "offer_id": null,
+                    "store_url": null
+                }
+            },
             "target_discount": 80,
             "max_price": 1000
         },
         {
             "name": "Battlefield™ 6",
-            "app_id": 2807960,
+            "stores": {
+                "steam": {
+                    "app_id": 2807960
+                },
+                "epic": {
+                    "offer_id": null,
+                    "store_url": null
+                }
+            },
             "target_discount": 90,
             "max_price": 500
         }
